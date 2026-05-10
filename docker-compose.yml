@@ -1,26 +1,60 @@
 version: '3'
+
 services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-tiny
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mall_tiny
+    ports:
+      - "3306:3306"
+    volumes:
+      - /mydata/mysql-tiny/data:/var/lib/mysql
+      - /mydata/mysql-tiny/conf:/etc/mysql/conf.d
+
+  # Redis 缓存
   redis:
-    image: redis:5
+    image: redis:7
     container_name: redis-tiny
     command: redis-server --appendonly yes
+    restart: always
     volumes:
-      - /mydata/redis-tiny/data:/data #数据文件挂载
+      - /mydata/redis-tiny/data:/data
     ports:
-      - 6379:6379
-  mall-tiny:
-    image: mall-tiny/mall-tiny:1.0.0-SNAPSHOT
-    container_name: mall-tiny
-    links:
-      - redis:redis
-    depends_on:
-      - redis
-    ports:
-      - 8080:8080
+      - "6379:6379"
+
+  # RabbitMQ 消息队列
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq-tiny
+    restart: always
     environment:
-      - 'spring.profiles.active=prod'
-      - 'spring.datasource.url=jdbc:mysql://192.168.3.105:3306/mall_tiny?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false'
-      - 'spring.redis.host=redis'
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - /mydata/rabbitmq-tiny/data:/var/lib/rabbitmq
+
+  # mall-tiny 应用
+  mall-tiny:
+    build: .
+    container_name: mall-tiny
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
     volumes:
       - /etc/localtime:/etc/localtime
       - /mydata/app/mall-tiny/logs:/var/logs

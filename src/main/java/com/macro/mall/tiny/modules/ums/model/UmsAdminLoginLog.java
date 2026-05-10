@@ -1,5 +1,6 @@
 package com.macro.mall.tiny.modules.ums.model;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import java.util.Date;
@@ -40,5 +41,8 @@ public class UmsAdminLoginLog implements Serializable {
     @ApiModelProperty(value = "浏览器登录类型")
     private String userAgent;
 
+    @ApiModelProperty(value = "AI分析结果")
+    @TableField("ai_analysis_result")
+    private String aiAnalysisResult;
 
 }

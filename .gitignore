@@ -13,6 +13,7 @@ HELP.md
 
 ### IntelliJ IDEA ###
 .idea
+.run
 *.iws
 *.iml
 *.ipr
@@ -30,3 +31,6 @@ HELP.md
 
 ### Gradle ###
 .gradle
+
+### Generator ###
+generator.properties

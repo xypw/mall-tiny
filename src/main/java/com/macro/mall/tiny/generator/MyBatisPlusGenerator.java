@@ -57,8 +57,6 @@ public class MyBatisPlusGenerator {
                 .outputDir(projectPath + "/src/main/java")
                 .author("macro")
                 .disableOpenDir()
-                .enableSwagger()
-                .fileOverride()
                 .dateType(DateType.ONLY_DATE)
                 .build();
     }
@@ -85,7 +83,7 @@ public class MyBatisPlusGenerator {
                 .moduleName(moduleName)
                 .parent(props.getStr("package.base"))
                 .entity("model")
-                .pathInfo(Collections.singletonMap(OutputFile.mapperXml, projectPath + "/src/main/resources/mapper/" + moduleName))
+                .pathInfo(Collections.singletonMap(com.baomidou.mybatisplus.generator.config.OutputFile.xml, projectPath + "/src/main/resources/mapper/" + moduleName))
                 .build();
     }
 
